@@ -77,17 +77,6 @@ This runs ten questions against the sample PDF (eight answerable, two not in the
 
 Current result: 9 of 10 pass. A separate set of 7 fresh questions scored 5 of 7. All misses were false abstentions (see Limitations).
 
-## Optional: answers written by Claude
-
-This path has not been tested.
-
-```bash
-pip install anthropic
-export ANTHROPIC_API_KEY=your_key
-python pdf_qa.py sample_study_doc.pdf "..." --llm
-```
-
-Only the retrieved passages are sent to Claude, with instructions to answer from them or reply that it could not find the answer. The evidence check in step 4 still runs first. The model defaults to `claude-sonnet-5-5`; override it with the `QA_MODEL` environment variable.
 
 ## Tuning
 
