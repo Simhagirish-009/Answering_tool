@@ -2,6 +2,9 @@
 
 Ask questions about a single text-based PDF. The tool retrieves the most relevant passages, builds an answer from them, and shows the PDF page numbers it used. When the document does not contain enough evidence, it replies **"I could not find this in the document"** instead of guessing.
 
+# Assignment - 3 
+Answers for the week-3 are in the text document.
+
 ## Files
 
 | File | Purpose |
