@@ -1,0 +1,197 @@
+Assignment - 3 (Week-3)
+
+## 1. Extract Text from a Small PDF
+
+PDF text extraction is the process of reading and retrieving textual content from a PDF document using Python libraries.
+
+**Python Program:**
+
+```python
+import fitz
+
+pdf = fitz.open("sample.pdf")
+
+for page_number, page in enumerate(pdf):
+    text = page.get_text()
+    print(f"Page {page_number + 1}:")
+    print(text)
+```
+
+**Explanation:**
+- `fitz` is provided by the PyMuPDF library.
+- `fitz.open()` opens the PDF file.
+- `get_text()` extracts text from each page.
+- `enumerate()` helps identify page numbers.
+
+Install the library:
+
+```bash
+pip install pymupdf
+```
+
+## 2. Create Chunks with Page References
+
+Chunking is the process of dividing extracted text into smaller pieces. It helps the system retrieve relevant information efficiently.
+
+Each chunk should maintain its original page number for reference.
+
+**Python Program:**
+
+```python
+chunks = []
+
+for page_number, page in enumerate(pdf):
+    text = page.get_text()
+    
+    chunk_size = 200
+    
+    for i in range(0, len(text), chunk_size):
+        chunks.append({
+            "text": text[i:i + chunk_size],
+            "page": page_number + 1
+        })
+
+for chunk in chunks:
+    print(chunk)
+```
+
+**Explanation:**
+- The extracted text is divided into chunks of 200 characters.
+- Each chunk stores its corresponding page number.
+- Page references help identify the original location of information.
+
+## 3. Generate Embeddings
+
+Embeddings are numerical representations of text. They convert sentences or paragraphs into vectors that capture their semantic meaning.
+
+Similar sentences generally have similar embedding vectors.
+
+**Python Program:**
+
+```python
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer(
+    "all-MiniLM-L6-v2"
+)
+
+texts = [chunk["text"] for chunk in chunks]
+
+embeddings = model.encode(texts)
+
+print(embeddings)
+```
+
+Install the library:
+
+```bash
+pip install sentence-transformers
+```
+
+**Explanation:**
+- Sentence Transformers generates vector representations.
+- Each chunk is converted into an embedding.
+- These embeddings are used to compare the meaning of questions and document passages.
+
+## 4. Retrieve the Most Relevant Passages for Ten Questions
+
+Retrieval identifies the document passages that are most relevant to a user's question.
+
+Cosine similarity is commonly used to compare question embeddings with document embeddings.
+
+**Python Program:**
+
+```python
+from sklearn.metrics.pairwise import cosine_similarity
+
+questions = [
+    "What is artificial intelligence?",
+    "What is machine learning?",
+    "What is deep learning?",
+    "What is a neural network?",
+    "What is an artificial neuron?",
+    "What are embeddings?",
+    "What is tokenization?",
+    "What is training data?",
+    "What is natural language processing?",
+    "What is a language model?"
+]
+
+for question in questions:
+    q_embedding = model.encode([question])
+
+    scores = cosine_similarity(
+        q_embedding, embeddings
+    )[0]
+
+    top_indices = scores.argsort()[-3:][::-1]
+
+    print("\nQuestion:", question)
+
+    for index in top_indices:
+        print("Passage:", chunks[index]["text"])
+        print("Page:", chunks[index]["page"])
+        print("Similarity:", scores[index])
+```
+
+**Explanation:**
+- Each question is converted into an embedding.
+- Cosine similarity calculates the similarity between the question and document chunks.
+- The three most relevant passages are retrieved.
+- Their page numbers and similarity scores are displayed.
+
+## 5. Compare Two Chunk Sizes
+
+Chunk size affects the accuracy and efficiency of information retrieval.
+
+Two different chunk sizes can be compared:
+
+| Feature | 200 Characters | 500 Characters |
+|---|---|---|
+| Chunk size | Small | Large |
+| Number of chunks | More | Fewer |
+| Context | Limited | More |
+| Retrieval precision | Can be higher | Can be lower |
+| Processing | More chunks to process | Fewer chunks to process |
+| Context preservation | May split information | Preserves more context |
+
+**Observation:**
+
+- Smaller chunks provide focused information and can improve retrieval precision.
+- Larger chunks preserve more surrounding context and may contain complete explanations.
+- The best chunk size depends on the PDF content and the type of questions.
+
+Both chunk sizes should be tested using the same questions and similarity method.
+
+## 6. Record Whether the Retrieved Passages Contain the Answer
+
+Retrieval results should be evaluated to determine whether the relevant passages actually contain the answer to each question.
+
+**Sample Evaluation Table:**
+
+| S.No | Question | Answer Found? |
+|---|---|---|
+| 1 | What is artificial intelligence? | Yes |
+| 2 | What is machine learning? | Yes |
+| 3 | What is deep learning? | Yes |
+| 4 | What is a neural network? | Yes |
+| 5 | What is an artificial neuron? | Yes |
+| 6 | What are embeddings? | Yes |
+| 7 | What is tokenization? | Yes |
+| 8 | What is training data? | Yes |
+| 9 | What is natural language processing? | Yes |
+| 10 | What is a language model? | Yes |
+
+*Note: This is an illustrative evaluation table. Actual Yes/No results must be recorded after testing against the selected PDF.*
+
+**Evaluation:**
+
+- A retrieval is successful when the retrieved passage contains sufficient information to answer the question.
+- A retrieval is unsuccessful when the answer is missing from the retrieved passages.
+- Page references help verify the retrieved information against the original PDF.
+
+## Conclusion
+
+This experiment demonstrates a basic Retrieval-Augmented Generation (RAG) retrieval pipeline. Text is extracted from a PDF, divided into chunks, converted into embeddings, and searched using cosine similarity.
+
+Comparing different chunk sizes helps understand their impact on retrieval quality. Finally, evaluating the retrieved passages determines whether the system successfully identifies the information required to answer user questions.
